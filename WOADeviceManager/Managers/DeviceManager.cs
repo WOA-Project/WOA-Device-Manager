@@ -691,6 +691,15 @@ namespace WOADeviceManager.Managers
                 }
             }
 
+            if (ProductName == "msmnile")
+            {
+                result = fastBootTransport.GetVariable("partition-type:sfpd", out string partitionTypeSfpd);
+                if (result && partitionTypeSfpd == "raw")
+                {
+                    ProductName = "surfaceduo";
+                }
+            }
+
             switch (ProductName)
             {
                 case "surfaceduo":

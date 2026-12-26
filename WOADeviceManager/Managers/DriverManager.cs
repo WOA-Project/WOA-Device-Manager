@@ -1,5 +1,6 @@
 ﻿using SharpCompress.Archives;
 using SharpCompress.Archives.SevenZip;
+using SharpCompress.Common;
 using System;
 using System.Diagnostics;
 using System.Formats.Tar;
@@ -180,13 +181,13 @@ namespace WOADeviceManager.Managers
 
         private static void SevenZipFileExtractToDirectory(string sourceArchiveFileName, string destinationDirectoryName, bool overwriteFiles)
         {
-            using SevenZipArchive archive = SevenZipArchive.Open(sourceArchiveFileName);
+            using IArchive archive = SevenZipArchive.OpenArchive(sourceArchiveFileName);
 
-            archive.ExtractToDirectory(destinationDirectoryName, (double Percentage) =>
+            archive.WriteToDirectory(destinationDirectoryName, null, new Progress<ProgressReport>(progressReport =>
             {
-                uint SanePercentage = (uint)Math.Floor(Percentage * 100);
+                uint SanePercentage = (uint)Math.Floor((progressReport.PercentComplete ?? 0) * 100);
                 MainPage.SetStatus("Extracting Driver Package", SanePercentage, Title: "Servicing Windows Drivers", SubTitle: "WOA Device Manager is preparing your device to be serviced with the latest drivers available for it. This may take a while.", Emoji: "🪟", SubMessage: $"Progress: {SanePercentage}%");
-            });
+            }));
         }
     }
 }
